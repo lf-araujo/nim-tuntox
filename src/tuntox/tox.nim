@@ -180,3 +180,24 @@ proc friendAddNoRequest*(t: ToxInstance; publicKeyHex: string): uint32 =
   result = tox_friend_add_norequest(t.raw, key, addr err)
   if err != TOX_ERR_FRIEND_ADD_OK:
     raise newException(ToxError, "friend_add_norequest failed: " & $err)
+
+proc dhtId*(t: ToxInstance): string =
+  ## This instance's DHT public key (64 hex chars): with `udpPort`, what
+  ## another instance needs to bootstrap from this one directly (on a LAN,
+  ## or several instances on one machine).
+  var buf: array[TOX_PUBLIC_KEY_SIZE, uint8]
+  tox_self_get_dht_id(t.raw, buf)
+  hex(buf)
+
+proc udpPort*(t: ToxInstance): uint16 =
+  ## The UDP port this instance listens on (0 when UDP is off).
+  var err: Tox_Err_Get_Port
+  result = tox_self_get_udp_port(t.raw, addr err)
+  if err != TOX_ERR_GET_PORT_OK: result = 0
+
+proc publicKey*(t: ToxInstance): string =
+  ## This instance's long-term public key (64 hex chars): the first part of
+  ## its Tox ID, and what a friend request carries.
+  var buf: array[TOX_PUBLIC_KEY_SIZE, uint8]
+  tox_self_get_public_key(t.raw, buf)
+  hex(buf)
