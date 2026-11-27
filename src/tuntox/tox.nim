@@ -201,3 +201,17 @@ proc publicKey*(t: ToxInstance): string =
   var buf: array[TOX_PUBLIC_KEY_SIZE, uint8]
   tox_self_get_public_key(t.raw, buf)
   hex(buf)
+
+proc friends*(t: ToxInstance): seq[uint32] =
+  ## The friend numbers held (also those restored from savedata).
+  let n = tox_self_get_friend_list_size(t.raw)
+  result = newSeq[uint32](n)
+  if n > 0: tox_self_get_friend_list(t.raw, cast[ptr Tox_Friend_Number](addr result[0]))
+
+proc friendPublicKey*(t: ToxInstance; friend: uint32): string =
+  ## A friend's long-term public key (64 hex chars).
+  var buf: array[TOX_PUBLIC_KEY_SIZE, uint8]
+  var err: Tox_Err_Friend_Get_Public_Key
+  if not tox_friend_get_public_key(t.raw, friend, buf, addr err):
+    raise newException(ToxError, "friend_get_public_key failed: " & $err)
+  hex(buf)
